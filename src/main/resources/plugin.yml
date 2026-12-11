@@ -1,0 +1,23 @@
+name: PANDA.rtp
+main: rw.pandartp.PandaRTP
+version: 1.0
+api-version: '1.21.11'
+description: "PANDA.rtp: random teleport with a menu, a countdown title and a sky-drop animation"
+commands:
+  rtp:
+    description: Random teleport
+    usage: /rtp [overworld|nether|reload]
+    aliases: [wild, pandartp]
+permissions:
+  pandartp.use:
+    description: Use /rtp
+    default: true
+  pandartp.bypass:
+    description: No cooldown
+    default: op
+  pandartp.instant:
+    description: No countdown and no animation (teleport right away)
+    default: false
+  pandartp.admin:
+    description: Reload the config
+    default: op
