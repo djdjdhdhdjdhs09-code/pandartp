@@ -1,0 +1,84 @@
+# PANDA.rtp - random teleport. Edit, then /rtp reload (or restart).
+
+countdown-seconds: 3        # the seconds that count down in front of the screen
+cooldown-seconds: 60        # per player (permission pandartp.bypass = no cooldown, pandartp.instant = no countdown/animation)
+cancel-on-move: false       # true = moving during the countdown cancels it
+cancel-on-damage: true
+drop-height: 200            # Overworld animation: you are teleported this many blocks above the new spot, then fall
+spin-yaw: 18.0              # degrees per tick you spin sideways while falling
+flip-speed: 0.32            # how fast you flip backward/forward while falling (0 = no flipping)
+knee-ticks: 22              # how long you stay down on one knee after landing (20 ticks = 1 second)
+protect-seconds: 5          # no fall damage this long after landing
+max-tries: 30               # how many random spots are tried to find a safe one
+
+# One menu button per entry. "world" must be the real folder name of the world.
+# button / title are MiniMessage. The <sprite:...> in the button is the block picture.
+# animation: true = launch up + fall + knee landing, false = plain teleport.
+worlds:
+  overworld:
+    world: world
+    button: "<sprite:blocks:block/dirt> <#00FF24><bold>ᴏᴠᴇʀᴡᴏʀʟᴅ"
+    title: "<#00FF24><bold><italic><underlined>ᴛᴇʟᴇᴘᴏʀᴛ ᴏᴠᴇʀᴡᴏʀʟᴅ"
+    animation: true
+    min: 500
+    max: 10000
+    center-x: 0
+    center-z: 0
+    enabled: true
+  nether:
+    world: world_nether
+    button: "<sprite:blocks:block/netherrack> <#FF2A2A><bold>ɴᴇᴛʜᴇʀ"
+    title: "<#FF0000><bold><italic><underlined>ᴛᴇʟᴇᴘᴏʀᴛ ɴᴇᴛʜᴇʀ"
+    animation: false
+    min: 200
+    max: 3000
+    center-x: 0
+    center-z: 0
+    enabled: true
+
+# Sounds are Minecraft sound names (or sounds from a resource pack). Blank name = silent.
+sounds:
+  tick:                     # every countdown second
+    name: "block.note_block.hat"
+    volume: 0.6
+    pitch: 1.2
+  launch:                   # you are teleported up (copper sound)
+    name: "entity.copper_golem.spawn"
+    volume: 1.0
+    pitch: 1.0
+  launch2:                  # second sound on top of it
+    name: "block.copper_bulb.turn_on"
+    volume: 1.0
+    pitch: 0.6
+  fall:                     # wind while falling (repeats)
+    name: "item.elytra.flying"
+    volume: 1.0
+    pitch: 1.0
+  land:                     # the heavy knee landing
+    name: "item.mace.smash_ground"
+    volume: 1.0
+    pitch: 1.0
+  arrive:                   # plain teleport (Nether)
+    name: "entity.enderman.teleport"
+    volume: 1.0
+    pitch: 1.0
+  cancel:
+    name: "block.note_block.bass"
+    volume: 1.0
+    pitch: 0.6
+
+messages:
+  prefix: "<#00FF24><bold>PANDA.rtp</bold> <dark_gray>┃</dark_gray> "
+  menu-title: "<#00FF24><bold>ᴘᴀɴᴅᴀ.ʀᴛᴘ</bold>"
+  menu-text: "<gray>Choose where you want to go."
+  second: "<white><bold><n>"
+  loading: "<yellow>Finding a safe place, please wait..."
+  cooldown: "<red>Please wait <white><n></white> seconds before using RTP again."
+  busy: "<red>You are already teleporting."
+  unknown: "<red>Unknown or disabled place. Use /rtp to open the menu."
+  no-world: "<red>That world is not loaded on this server."
+  no-permission: "<red>You do not have permission."
+  reloaded: "<green>Config reloaded."
+  moved: "You moved"
+  damaged: "You took damage"
+  no-spot: "No safe place found, try again"
