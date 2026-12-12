@@ -37,6 +37,7 @@ public final class PandaRTP extends JavaPlugin implements CommandExecutor, TabCo
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        Run.cleanup();
         finder = new Finder(this);
         gui = new Gui(this);
         getServer().getPluginManager().registerEvents(this, this);
