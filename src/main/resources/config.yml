@@ -4,21 +4,31 @@ countdown-seconds: 3        # the seconds that count down in front of the screen
 cooldown-seconds: 60        # per player (permission pandartp.bypass = no cooldown, pandartp.instant = no countdown/animation)
 cancel-on-move: false       # true = moving during the countdown cancels it
 cancel-on-damage: true
-drop-height: 200            # Overworld animation: you are teleported this many blocks above the new spot, then fall
-spin-yaw: 18.0              # degrees per tick you spin sideways while falling
-flip-speed: 0.32            # how fast you flip backward/forward while falling (0 = no flipping)
-knee-ticks: 22              # how long you stay down on one knee after landing (20 ticks = 1 second)
 protect-seconds: 5          # no fall damage this long after landing
 max-tries: 30               # how many random spots are tried to find a safe one
 
+# Panda picture used in the titles. This is the vanilla panda egg. Put your own emoji/sprite here if you have one.
+panda: "<sprite:items:item/panda_spawn_egg>"
+
+# Overworld animation
+drop-height: 50             # you are teleported this many blocks above the new spot
+hold-ticks: 24              # how long you hang in the sky after the teleport (20 ticks = 1 second)
+npc: true                   # a copy of the player (with the same skin) spins and tumbles forward while falling
+npc-offset: 0.0             # blocks the copy is in front of the camera (3.0 = you see it in front of you)
+spin-yaw: 14.0              # degrees per tick the copy spins sideways
+flip-speed: 0.35            # how fast the copy tumbles forward (0 = no tumbling)
+camera-spin: 4.0            # degrees per tick the camera turns while falling (0 = steady)
+knee-ticks: 20              # how long you stay down after landing
+
 # One menu button per entry. "world" must be the real folder name of the world.
-# button / title are MiniMessage. The <sprite:...> in the button is the block picture.
-# animation: true = launch up + fall + knee landing, false = plain teleport.
+# button = the menu button (the <sprite:...> is the block picture). color / word = used in the titles.
+# animation: true = sky teleport + fall + block burst, false = plain teleport.
 worlds:
   overworld:
     world: world
     button: "<sprite:blocks:block/dirt> <#00FF24><bold>ᴏᴠᴇʀᴡᴏʀʟᴅ"
-    title: "<#00FF24><bold><italic><underlined>ᴛᴇʟᴇᴘᴏʀᴛ ᴏᴠᴇʀᴡᴏʀʟᴅ"
+    color: "#00FF24"
+    word: "ᴏᴠᴇʀᴡᴏʀʟᴅ"
     animation: true
     min: 500
     max: 10000
@@ -28,7 +38,8 @@ worlds:
   nether:
     world: world_nether
     button: "<sprite:blocks:block/netherrack> <#FF2A2A><bold>ɴᴇᴛʜᴇʀ"
-    title: "<#FF0000><bold><italic><underlined>ᴛᴇʟᴇᴘᴏʀᴛ ɴᴇᴛʜᴇʀ"
+    color: "#FF2A2A"
+    word: "ɴᴇᴛʜᴇʀ"
     animation: false
     min: 200
     max: 3000
@@ -42,19 +53,35 @@ sounds:
     name: "block.note_block.hat"
     volume: 0.6
     pitch: 1.2
-  launch:                   # you are teleported up (copper sound)
+  launch:                   # you leave (copper sound)
     name: "entity.copper_golem.spawn"
     volume: 1.0
     pitch: 1.0
-  launch2:                  # second sound on top of it
+  launch2:
     name: "block.copper_bulb.turn_on"
     volume: 1.0
     pitch: 0.6
+  pearl:                    # you arrive in the sky (ender pearl)
+    name: "entity.ender_pearl.throw"
+    volume: 1.0
+    pitch: 1.0
+  pearl2:
+    name: "entity.player.teleport"
+    volume: 1.0
+    pitch: 1.0
+  anvil:                    # the title appears in the sky
+    name: "block.anvil.land"
+    volume: 0.7
+    pitch: 1.1
   fall:                     # wind while falling (repeats)
     name: "item.elytra.flying"
     volume: 1.0
     pitch: 1.0
-  land:                     # the heavy knee landing
+  land:                     # the block burst on the ground
+    name: "entity.generic.explode"
+    volume: 0.8
+    pitch: 1.3
+  land2:
     name: "item.mace.smash_ground"
     volume: 1.0
     pitch: 1.0
@@ -67,11 +94,17 @@ sounds:
     volume: 1.0
     pitch: 0.6
 
+# <panda> <c> (world color) <word> (world name) <n> (seconds) <biome> <x> <z> are filled in automatically.
 messages:
   prefix: "<#00FF24><bold>PANDA.rtp</bold> <dark_gray>┃</dark_gray> "
   menu-title: "<#00FF24><bold>ᴘᴀɴᴅᴀ.ʀᴛᴘ</bold>"
   menu-text: "<gray>Choose where you want to go."
-  second: "<white><bold><n>"
+  count-title: "<panda> <c><bold><italic><underlined>ᴛᴇʟᴇᴘᴏʀᴛ"
+  count-sub: "<white><bold><n> <dark_gray>▸ <c><word>"
+  sky-title: "<panda> <c><bold>ʜᴏʟᴅ ᴏɴ!"
+  sky-sub: "<gray>ʟᴀɴᴅɪɴɢ ɪɴ <white><biome>"
+  land-title: "<c><bold>✔ ᴛᴇʟᴇᴘᴏʀᴛᴇᴅ"
+  land-sub: "<gray><biome> <dark_gray>▸ <white>X <x> Z <z>"
   loading: "<yellow>Finding a safe place, please wait..."
   cooldown: "<red>Please wait <white><n></white> seconds before using RTP again."
   busy: "<red>You are already teleporting."
