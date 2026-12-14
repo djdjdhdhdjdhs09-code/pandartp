@@ -340,8 +340,7 @@ final class Run extends BukkitRunnable {
                 eyeEnts.get(k * 6 + j).teleport(pos.toLocation(e.getWorld()));
             }
         }
-        }
-        void start() {
+                                            }    void start() {
         start = p.getLocation().clone();
         pl.finder().find(world, cfg.getInt("min", 500), cfg.getInt("max", 5000), cfg.getInt("center-x", 0), cfg.getInt("center-z", 0))
                 .thenAccept(loc -> {
@@ -733,4 +732,4 @@ final class Run extends BukkitRunnable {
         p.removePotionEffect(PotionEffectType.SLOWNESS);
         p.removePotionEffect(PotionEffectType.JUMP_BOOST);
     }
-            }
+                }
