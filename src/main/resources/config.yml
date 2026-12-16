@@ -26,7 +26,7 @@ knee-ticks: 20              # how long you stay down after landing
 worlds:
   overworld:
     world: world
-    button: "<sprite:blocks:block/dirt> <#00FF24><bold>ᴏᴠᴇʀᴡᴏʀʟᴅ"
+    button: "<sprite:blocks:block/grass_block_side> <#00FF24><bold>ᴏᴠᴇʀᴡᴏʀʟᴅ"
     color: "#00FF24"
     word: "ᴏᴠᴇʀᴡᴏʀʟᴅ"
     animation: true
