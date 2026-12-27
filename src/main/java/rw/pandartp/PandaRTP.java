@@ -13,7 +13,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
@@ -25,6 +30,7 @@ import java.util.UUID;
 public final class PandaRTP extends JavaPlugin implements CommandExecutor, TabCompleter, Listener {
     static final MiniMessage MM = MiniMessage.miniMessage();
     final Map<UUID, Run> running = new HashMap<>();
+    final Map<UUID, Cine> cines = new HashMap<>();
     private final Map<UUID, Long> cooldown = new HashMap<>();
     private final Map<UUID, Long> safeUntil = new HashMap<>();
     private Gui gui;
@@ -38,6 +44,7 @@ public final class PandaRTP extends JavaPlugin implements CommandExecutor, TabCo
     public void onEnable() {
         saveDefaultConfig();
         Run.cleanup();
+        Cine.cleanup();
         finder = new Finder(this);
         gui = new Gui(this);
         getServer().getPluginManager().registerEvents(this, this);
@@ -48,6 +55,7 @@ public final class PandaRTP extends JavaPlugin implements CommandExecutor, TabCo
     @Override
     public void onDisable() {
         for (Run r : new ArrayList<>(running.values())) r.stop();
+        for (Cine c : new ArrayList<>(cines.values())) c.stop(true);
     }
 
     String msg(String key) {
@@ -122,13 +130,20 @@ public final class PandaRTP extends JavaPlugin implements CommandExecutor, TabCo
             say(p, "no-world");
             return;
         }
-        if (running.containsKey(p.getUniqueId())) {
+        if (running.containsKey(p.getUniqueId()) || cines.containsKey(p.getUniqueId())) {
             say(p, "busy");
             return;
         }
         long left = cooldownLeft(p);
         if (left > 0) {
             p.sendMessage(MM.deserialize(msg("prefix") + msg("cooldown").replace("<n>", String.valueOf(left))));
+            return;
+        }
+        if (s.getBoolean("animation", false) && !p.hasPermission("pandartp.instant")
+                && getConfig().getBoolean("cinematic.enabled", true) && Cine.supported(this)) {
+            Cine c = new Cine(this, p, w, s);
+            cines.put(p.getUniqueId(), c);
+            c.start();
             return;
         }
         Run r = new Run(this, p, w, s);
@@ -139,6 +154,10 @@ public final class PandaRTP extends JavaPlugin implements CommandExecutor, TabCo
     @EventHandler
     public void onDamage(EntityDamageEvent e) {
         if (!(e.getEntity() instanceof Player p)) return;
+        if (cines.containsKey(p.getUniqueId())) {
+            e.setCancelled(true);
+            return;
+        }
         Run r = running.get(p.getUniqueId());
         if (r != null && r.flying()) {
             e.setCancelled(true);
@@ -156,6 +175,40 @@ public final class PandaRTP extends JavaPlugin implements CommandExecutor, TabCo
     public void onQuit(PlayerQuitEvent e) {
         Run r = running.get(e.getPlayer().getUniqueId());
         if (r != null) r.stop();
+        Cine c = cines.get(e.getPlayer().getUniqueId());
+        if (c != null) c.stop(false);
+    }
+
+    @EventHandler
+    public void onDeath(PlayerDeathEvent e) {
+        Cine c = cines.get(e.getEntity().getUniqueId());
+        if (c != null) c.stop(true);
+    }
+
+    /** sneak = cancel before the clouds, skip during the descent */
+    @EventHandler
+    public void onSneak(PlayerToggleSneakEvent e) {
+        Cine c = cines.get(e.getPlayer().getUniqueId());
+        if (c != null && e.isSneaking()) c.onSneak();
+    }
+
+    /** the player is frozen during the cinematic (turning the head is fine, our own teleports are fine) */
+    @EventHandler
+    public void onMove(PlayerMoveEvent e) {
+        if (e instanceof PlayerTeleportEvent) return;
+        if (!cines.containsKey(e.getPlayer().getUniqueId()) || e.getTo() == null) return;
+        Location f = e.getFrom(), t = e.getTo();
+        if (f.getX() != t.getX() || f.getY() != t.getY() || f.getZ() != t.getZ()) {
+            Location b = f.clone();
+            b.setYaw(t.getYaw());
+            b.setPitch(t.getPitch());
+            e.setTo(b);
+        }
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent e) {
+        if (cines.containsKey(e.getPlayer().getUniqueId())) e.setCancelled(true);
     }
 
     @Override
@@ -186,4 +239,4 @@ public final class PandaRTP extends JavaPlugin implements CommandExecutor, TabCo
         }
         return out;
     }
-  }
+}
