@@ -253,9 +253,7 @@ final class Cine extends BukkitRunnable {
                     preload(loc);
                 });
         runTaskTimer(pl, 0L, 1L);
-    }
-
-    private String placeName(World w) {
+    }    private String placeName(World w) {
         String n = pl.getConfig().getString("cinematic.names." + w.getName(), null);
         if (n != null) return n;
         return pl.getConfig().getString("cinematic.names." + w.getEnvironment().name(), nice(w.getName().replace('_', ' ')));
@@ -423,7 +421,7 @@ final class Cine extends BukkitRunnable {
     // ───────────── entities ─────────────
     private TextDisplay disp(World w, Vector at, float yaw, float pitch, Color bg, double sx, double sy, boolean center) {
         TextDisplay d = w.spawn(new Location(w, at.getX(), at.getY(), at.getZ(), yaw, pitch), TextDisplay.class, e -> {
-            e.setText(Component.text(" "));
+            e.text(Component.text(" "));
             e.setDefaultBackground(false);
             e.setBackgroundColor(bg);
             e.setShadowed(false);
@@ -506,9 +504,7 @@ final class Cine extends BukkitRunnable {
         if (tl < vf) return 0;
         if (tl < vt) return (int) (veil * (1 - (tl - vf) / (double) (vt - vf)));
         return 0;
-    }
-
-    private static final String[] CLOUD = {"#FFFFFF", "#F0F3F5", "#E6EBEF"};
+    }    private static final String[] CLOUD = {"#FFFFFF", "#F0F3F5", "#E6EBEF"};
 
     private static Color hex(String h) {
         return Color.fromRGB(Integer.parseInt(h.replace("#", ""), 16));
@@ -640,7 +636,15 @@ final class Cine extends BukkitRunnable {
                     text("takeoff-sub", "<#AAAAAA>Sneak to stay here"), times(4, 32, 8)));
             bar = BossBar.bossBar(text("bar-1", "<#9FD2FA><bold>RTP</bold> <dark_gray>· <gray>taking off from the <white><origin>"), 0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
             p.showBossBar(bar);
-          }
+        }
+        if (tl == takeoff + 1) hud = makePanels(start.getWorld(), poseAscent(), 0);
+        // ----- camera and bars follow the track -----
+        if (!teleported && tl >= takeoff) {
+            Pose ps = poseAscent();
+            cam.teleport(new Location(cam.getWorld(), ps.pos().getX(), ps.pos().getY(), ps.pos().getZ(), ps.yaw(), ps.pitch()));
+            if (!hud.isEmpty()) placePanels(hud, ps, barVis(), whiteAlpha());
+            actionBar(ps);
+        }
         // ----- bossbar -----
         if (bar != null && tl >= takeoff) {
             int bf = T("bar-full", 178);
