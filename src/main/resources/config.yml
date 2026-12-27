@@ -20,6 +20,114 @@ flip-speed: 0.35            # how fast the copy tumbles forward (0 = no tumbling
 camera-spin: 4.0            # degrees per tick the camera turns while falling (0 = steady)
 knee-ticks: 20              # how long you stay down after landing
 
+# ──────────────────────────────────────────────────────────────────────────
+#  CINEMATIC (GTA V "satellite switch", about 11 seconds). Used by every world with animation: true.
+#  false = the old sky-drop animation. All ticks count from the command (20 ticks = 1 second).
+# ──────────────────────────────────────────────────────────────────────────
+cinematic:
+  enabled: true
+  icon: "<sprite:items:item/oak_sapling>"   # needs Minecraft 1.21.9+ (a sprite picture)
+  # Screen: the black bars are sized from these. Players with another FOV / screen shape see small gaps.
+  fov: 70                  # vertical FOV of the players (Minecraft default 70)
+  aspect: 2.2222           # screen width / height (20:9 = 2.2222, 16:9 = 1.7778)
+  bar-height: 0.265        # each black bar covers this part of the screen height
+  # Tuning the bars: size of ONE text-display box at scale 1 (blocks) and where it sits on its entity.
+  box-width: 0.15
+  box-height: 0.25
+  anchor-y: -0.4           # if the bars are too high / low on screen change this (try -0.5, 0, 0.5)
+  hud-distance: 0.4        # blocks in front of the camera
+  smooth-ticks: 2          # camera and bars move together, smoothed over this many ticks (0-59)
+  preload-radius: 3        # chunks around the destination that are loaded before the teleport
+  max-wait-ticks: 400      # how long it waits in white for the place to be found and loaded
+  cloud-count: 36
+  veil-alpha: 70           # the faint white veil at the end (0 = none, 255 = solid)
+  land-sound: ""
+  camera:
+    back: 5.5              # blocks behind the player
+    pitch: 20              # degrees looking down
+    sky-height: 150        # meters above the destination
+    aim-below: 19          # below this height the camera aims at the player
+    aim-blend: 14          # meters over which it turns from the fixed pitch to aiming
+    land-pitch: 0          # the player's pitch when the normal view comes back (0 = level)
+    end-back: 0.45         # the camera stops this far behind the eyes (so you never see inside the head)
+  # Camera path. Each line moves the value to the new one between from and to (ticks). ease: linear, in, out, in-out.
+  # height = meters above the eyes. back = blocks behind. pitch = degrees down.
+  ascent:
+    - {from: 2,  to: 12,  height: 1.5, back: 5.5, pitch: 20, ease: out}
+    - {from: 12, to: 23,  height: 5,   ease: linear}
+    - {from: 23, to: 27,  height: 18,  ease: out}
+    - {from: 27, to: 42,  height: 24,  ease: linear}
+    - {from: 42, to: 47,  height: 60,  ease: out}
+    - {from: 47, to: 61,  height: 70,  ease: linear}
+    - {from: 61, to: 67,  height: 150, ease: out}
+    - {from: 67, to: 106, height: 165, ease: linear}
+  descent:                 # height = meters above the destination eyes
+    - {from: 173, to: 190, height: 140, ease: linear}
+    - {from: 190, to: 197, height: 60,  ease: out}
+    - {from: 197, to: 199, height: 56,  ease: linear}
+    - {from: 199, to: 204, height: 19,  ease: out}
+    - {from: 204, to: 210, height: 14,  ease: linear}
+    - {from: 210, to: 213, height: 5,   ease: out}
+    - {from: 213, to: 215, height: 4.5, ease: linear}
+    - {from: 215, to: 222, height: 0, back: 0.45, ease: in-out}
+  ticks:
+    takeoff: 2
+    bars-in-from: 13
+    bars-in-to: 17
+    bars-out-from: 203
+    bars-out-to: 207
+    clouds-from: 88        # the cloud cluster flies into the camera (also: before this, Sneak cancels)
+    clouds-to: 104
+    white-from: 100        # the screen turns white
+    white-to: 104
+    teleport: 106
+    biome: 112             # biome title + boss bar text change
+    bar-full: 178          # boss bar reaches 100%
+    sky-start: 173         # from here Sneak skips the descent
+    parts-from: 180        # clouds part
+    parts-to: 186
+    veil-from: 204
+    veil-to: 215
+    glide-from: 215
+    glide-to: 222
+    end: 222
+    up-from: 15            # action bar "▲ m"
+    up-to: 74
+    over-from: 75          # action bar "over the clouds"
+    over-to: 90
+    through: 91
+    loop-from: 11          # wind sound
+    loop-to: 218
+    loop-interval: 25
+  loop:
+    sound: "item.elytra.flying"
+    volume: 0.8
+    pitch: 1.0
+  sounds:
+    - {tick: 0,   sound: "entity.ender_dragon.flap",      volume: 1.0, pitch: 1.0}
+    - {tick: 87,  sound: "block.amethyst_block.chime",    volume: 1.0, pitch: 1.0}
+    - {tick: 176, sound: "block.amethyst_block.chime",    volume: 1.0, pitch: 1.0}
+    - {tick: 218, sound: "block.note_block.bell",         volume: 1.0, pitch: 1.0}
+  names:                   # place names used in the texts: by world folder name or by type (NORMAL, NETHER, THE_END)
+    NORMAL: "Overworld"
+    NETHER: "Nether"
+    THE_END: "End"
+  text:                    # <icon> <biome> <BIOME> <origin> <world> <dist> <x> <y> <z> <m> are filled in
+    takeoff-title: "<bold><gradient:#9DD2FB:#4C83D5>TAKING OFF</gradient></bold>"
+    takeoff-sub: "<#AAAAAA>Sneak to stay here"
+    biome-title: "<icon> <bold><gradient:#FFCCE7:#A0D4FF><BIOME></gradient></bold>"
+    biome-sub: "<white><dist>m away · X <x> Z <z>"
+    bar-1: "<#9FD2FA><bold>RTP</bold> <dark_gray>· <gray>taking off from the <white><origin>"
+    bar-2: "<icon> <#9FD2FA><bold>RTP</bold> <dark_gray>· <gray>landing in <white><biome>"
+    actionbar-up: "<#7FD0FF>▲ <white><m> <gray>m · Shift to stay here"
+    actionbar-over: "<#7FD0FF>● <gray>over the clouds · Shift to stay here"
+    actionbar-through: "<#7FD0FF>● <gray>through the clouds..."
+    actionbar-down: "<#7FD0FF>▼ <white><m> <gray>m · Shift to skip"
+  chat:
+    - "<bold><gradient:#FFCCE7:#A0D4FF><BIOME></gradient></bold>"
+    - "<gray>You landed in the <white><world></white> <dist>m away."
+    - "<white><x> · <y> · <z> <click:copy_to_clipboard:'<x> <y> <z>'><hover:show_text:'<gray>Click to copy'><#7FD0FF>[Copy]</hover></click> <dark_gray>(click to copy)"
+
 # One menu button per entry. "world" must be the real folder name of the world.
 # button = the menu button (the <sprite:...> is the block picture). color / word = used in the titles.
 # animation: true = sky teleport + fall + block burst, false = plain teleport.
@@ -115,3 +223,5 @@ messages:
   moved: "You moved"
   damaged: "You took damage"
   no-spot: "No safe place found, try again"
+  cine-cancelled: "<yellow>RTP cancelled. You stay here."
+  cine-failed: "<red>The camera could not start. Try again."
